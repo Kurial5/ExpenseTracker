@@ -16,26 +16,25 @@ public class Entry {
     }
 
     public void setName(String name) {
-        boolean hasLetter = false;
-        if (name != null && !name.isBlank()){
-           for (int i = 0; i < name.length(); i++){
-               if (!Character.isDigit(name.charAt(i))){
-                   hasLetter = true;
-               }
-           }
-           if(hasLetter){
-               this.name = name;
-           }
-           if (!hasLetter) {
-                throw new IllegalArgumentException("Name entry cannot contain only numbers");
-        }
-
-        }
         if (name == null||name.isBlank()){
             throw new IllegalArgumentException("Name entry cannot be null/blank");
         }
 
+        String trimmedName = name.trim();
+        boolean isAllowed = false;
 
+           for (int i = 0; i < trimmedName.length(); i++){
+               char c = trimmedName.charAt(i);
+               isAllowed = Character.isLetter(c)
+                       || Character.isSpaceChar(c)
+                       || c == '-'
+                       || c == '\'';
+
+               if (!isAllowed) {
+                   throw new IllegalArgumentException("Name entry cannot contain numbers or symbols");
+               }
+           }
+           this.name = trimmedName;
     }
 
     public LocalDate getDate() {
@@ -55,11 +54,11 @@ public class Entry {
     }
 
     public void setPrice(double price) {
-        if (price > 0 && price < 5000){
+        if (price > 0 && price <= 5000){
             this.price = price;
         }
        else {
-           throw new IllegalArgumentException("Price cannot be less then 0 / Price cannot be greater then 5000 ");
+           throw new IllegalArgumentException("Price cannot be 0 or lower / Price cannot be greater than 5000 ");
         }
     }
     public String toString (){
@@ -72,7 +71,8 @@ public class Entry {
 
     public static Entry fromCsv (String line){
         if(line != null && !line.isEmpty()) {
-            String[] entry = line.split(", ");
+            String cleanLine = line.trim();
+            String[] entry = cleanLine.split(", ");
             if (entry.length == 3){
                 LocalDate date = LocalDate.parse(entry[0]);
                 String product = entry[1];
@@ -80,6 +80,7 @@ public class Entry {
                 return new Entry(product,price,date);
             }
         }
-        return null;
+        throw  new IllegalArgumentException("The string must not be empty or null. " +
+                "The string must contain three fields date, product, and price.");
     }
 }
